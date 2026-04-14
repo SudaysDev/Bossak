@@ -1,59 +1,102 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
+import axios from "axios"
 
+export interface IImages{
+  imageId : string
+  imageName : string
+}
 
 export interface IData{
     id: number
     name: string
-    about : string
-    age : number
-    status : boolean
+    description : string
+    isCompleted : boolean
 }
 
 export interface CounterState {
   data: IData[]
+  isLoading : boolean
+  isError : boolean
 }
 
+
+const api : string = "http://37.27.29.18:8001/api/to-dos"
+
+export const getData = createAsyncThunk("Store/getData", async() =>
+{
+  try {
+    const {data} = await axios.get(api)
+    return data.data
+  } catch (error) {
+    console.log(error);
+    
+  }
+})
+
+
+export const addData = createAsyncThunk("Store/addData", async(newUser, {dispatch})=>
+{
+  try {
+    await axios.post(api, newUser)
+    dispatch(getData())
+  } catch (error) {
+    console.log(error);
+    
+  }
+})
+
+
+export const delData = createAsyncThunk("Store/delData", async(id, {dispatch})=>
+{
+  try {
+    await axios.delete(`${api}?id=${id}`)
+    dispatch(getData())
+    
+  } catch (error) {
+    console.log(error);
+    
+  }
+})
+
 const initialState: CounterState = {
-  data : [
-    {
-        id : 1,
-        name : "Dzdak",
-        about : "Dzdak is a vor  who brings fear",
-        age : 19,
-        status : true
-    }
-  ]
+  data : [],
+  isLoading : false,
+  isError :  false
+
 }
 
 export const StoreSlice = createSlice({
   name: 'Store',
   initialState,
-  reducers: {
-    delData : (state, action)=>
+  reducers: {},
+  extraReducers : (builder)=>
+  {
+    builder.addCase(getData.pending, (state, action)=>
     {
-        state.data = state.data.filter((el)=>el.id!=action.payload)
-    },
-    addData: (state, action)=>
-    {
-        state.data.push(action.payload)
+      state.isLoading = true
+      state.isError = false
 
-    },
-    editData: (state, action) => {
-    const user = state.data.find((el) => el.id == action.payload.id);
-    if (user) {
-      user.name = action.payload.name;
-      user.about = action.payload.about;
-      user.age = action.payload.age
-      user.status = action.payload.status
-    }
-  }
+    })
+    builder.addCase(getData.fulfilled, (state, action)=>
+    {
+      state.data = action.payload
+      state.isLoading = false
+      state.isError = false
+
+    })
+    builder.addCase(getData.rejected, (state, action)=>
+    {
+      state.isLoading = false
+      state.isError = true
+
+    })
     
-  },
+  }
 })
 
 
-export const { delData, addData, editData } = StoreSlice.actions
+export const {  } = StoreSlice.actions
 
 export default StoreSlice.reducer
 

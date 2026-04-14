@@ -1,40 +1,50 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useContext } from "react";
 import { UserContext } from '../App';
 import { create } from "zustand";
-type Store = {
-  count: number;
-  inc: () => void;
-  dec: ()=> void;
-};
-export const useStore = create<Store>((set) => ({
-  count: 1,
-  inc: () => set((state) => ({ count: state.count + 1 })),
-  dec: () => set((state) => ({ count: state.count - 1 })),
-}));
+import { delData, getData, type IData } from '../Store/Store';
+import { useDispatch, useSelector } from 'react-redux';
+import type { RootState } from '../Slicer/Slicer';
+
 
 const Home = () => {
-  const user  = useContext(UserContext)
-  const count = useStore((state) => state.count);
-  const inc = useStore((state) => state.inc);
-  const dec = useStore((state) => state.dec);
+  const {data, isLoading, isError} = useSelector((state: RootState)=> state.LogicksStore)
+  const dispatch = useDispatch()
+  useEffect(()=>
+  {
+    dispatch(getData())
+  }, [])
+
+
+  if(isLoading){
+    return (
+        <div>Loading...</div>
+    )
+  }
+
+  if(isError){
+    return (
+        <div className='text-red-600'>ERORR!</div>
+    )
+  }
   
   return (
     <>
-      <div>
-        <h1>{user?.name}</h1>
-        <h1>{user?.id}</h1>
-        <h1>{user?.age}</h1>
-      </div>
-      <br />
-      <br />
-      <br />
-      <br />
-       <div>
-        <button onClick={dec}>one down</button>
-        <span className='mr-[20px] ml-[20px]'>{count }</span>
-        <button onClick={inc}>one up</button>
-      </div>
+    <div className='flex flex-wrap gap-[50px] items-center w-full'>
+      {data.map((e:IData, i:number)=>
+      {
+        return (
+          <div key={i} className='shadow shadow-gray-200 rounded-[10px] p-[20px] flex flex-col items-center'>
+              <h1>{e.name}</h1>
+              <p>{e.isCompleted? "Active" : "Inactive"}</p>
+              <h1>{e.description}</h1>
+              <button className='bg-red-500 text-white p-[10px] rounded-[10px] font-bold text-[17px]' onClick={()=>dispatch(delData(e.id))}>DELETE</button>
+          </div>
+        )
+      })}
+
+    </div>
+      
     </>
     
   )

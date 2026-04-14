@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux';
 import type { RootState } from '../Slicer/Slicer';
-import { delData, addData, editData, type IData,  } from '../Store/Store';
+
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
